@@ -41,7 +41,7 @@ install:
 start-bg:
 	nohup uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} > /tmp/${APP_LOG} 2>&1 &
 
-dev:
+start-dev:
 	uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} --reload
 
 test:

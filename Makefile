@@ -34,12 +34,15 @@ venv:
 install:
 	uv pip install -r requirements.txt
 
+clean-env:
+	rm -rf .venv
+
 
 # -----------------------------------------------------------------------------
 
 # Run in the background; stdout and stderr both go to /tmp/$(APP_LOG)
 start-bg:
-	nohup uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} > /tmp/${APP_LOG} 2>&1 &
+	nohup uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} >> /tmp/${APP_LOG} 2>&1 &
 
 start-dev:
 	uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} --reload
@@ -87,6 +90,11 @@ db-revision:
 db-reset-dev:
 	rm -f pywiki.db
 	DATABASE_URL=sqlite+aiosqlite:///./pywiki.db alembic upgrade head
+
+
+
+logs:
+	cat /tmp/${APP_LOG}
 
 
 

@@ -1,17 +1,17 @@
 
 # Values from .env (grep -s: no error when .env is missing)
-NAME       :=  $(shell grep -s "^APP_NAME=" .env | sed 's/APP_NAME=//')
-APP_PORT   :=  $(shell grep -s "^APP_PORT=" .env | sed 's/APP_PORT=//')
-APP_LOG    :=  $(shell grep -s "^APP_LOG=" .env | sed 's/APP_LOG=//')
+NAME          :=  $(shell grep -s "^APP_NAME=" .env | sed 's/APP_NAME=//')
+APP_PORT      :=  $(shell grep -s "^APP_PORT=" .env | sed 's/APP_PORT=//')
+APP_LOG       :=  $(shell grep -s "^APP_LOG=" .env | sed 's/APP_LOG=//')
 
 # Development default; production instances set APP_PORT in .env (see setup/README.md)
 ifeq ($(strip $(APP_PORT)),)
-APP_PORT   :=  8000
+    APP_PORT  :=  8000
 endif
 
 # Log file for start-bg, written under /tmp
 ifeq ($(strip $(APP_LOG)),)
-APP_LOG    :=  pywiki-$(APP_PORT).log
+    APP_LOG   :=  pywiki-$(APP_PORT).log
 endif
 
 
@@ -34,14 +34,17 @@ venv:
 install:
 	uv pip install -r requirements.txt
 
+clean-env:
+	-rm -rf .venv
+
 
 # -----------------------------------------------------------------------------
 
 # Run in the background; stdout and stderr both go to /tmp/$(APP_LOG)
 start-bg:
-	nohup uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} > /tmp/${APP_LOG} 2>&1 &
+	nohup uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} >> /tmp/${APP_LOG} 2>&1 &
 
-dev:
+start-dev:
 	uvicorn app.main:app --host 127.0.0.1 --port ${APP_PORT} --reload
 
 test:
@@ -65,7 +68,7 @@ clean:
 	rm -f pywiki.db test_pywiki.db
 
 
-# ── Database (Alembic) ─────────────────────────────────────────────────────
+# ----- Database (Alembic) ----------------------------------------------------
 
 db-upgrade:
 	alembic upgrade head
@@ -89,4 +92,5 @@ db-reset-dev:
 	DATABASE_URL=sqlite+aiosqlite:///./pywiki.db alembic upgrade head
 
 
+# -----------------------------------------------------------------------------
 
